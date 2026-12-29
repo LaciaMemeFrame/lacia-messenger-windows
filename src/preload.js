@@ -156,7 +156,7 @@ function showPicker(payload) {
   }));
   const titles = el('div');
   titles.appendChild(el('div', {}, { class: 'lsp-title', text: 'Демонстрация экрана' }));
-  titles.appendChild(el('div', {}, { class: 'lsp-sub', text: 'Выберите экран или окно, которое хотите показать собеседнику' }));
+  titles.appendChild(el('div', {}, { class: 'lsp-sub', text: 'Выберите экран или окно — например, окно OBS с вашей сценой' }));
   head.appendChild(titles);
   const closeBtn = el('button', {}, { class: 'lsp-close', type: 'button', title: 'Отмена', 'aria-label': 'Отмена', text: '✕' });
   closeBtn.addEventListener('click', () => pickSource(null));
@@ -173,8 +173,12 @@ function showPicker(payload) {
     const isScreen = /^screen:/.test(s.id);
     const card = el('button', {}, { class: 'lsp-card', type: 'button', 'data-kind': isScreen ? 'screen' : 'window', title: s.name });
     const thumb = el('div', {}, { class: 'lsp-thumb' });
-    const img = el('img', {}, { src: s.thumbnail, alt: '', draggable: 'false' });
-    thumb.appendChild(img);
+    if (s.thumbnail) {
+      const img = el('img', {}, { src: s.thumbnail, alt: '', draggable: 'false' });
+      thumb.appendChild(img);
+    } else {
+      thumb.appendChild(el('span', { fontSize: '11.5px', color: '#7f93b3', textAlign: 'center', padding: '0 8px' }, { text: 'Нет превью' }));
+    }
     card.appendChild(thumb);
     const meta = el('div', {}, { class: 'lsp-meta' });
     if (s.appIcon) meta.appendChild(el('img', {}, { class: 'lsp-appicon', src: s.appIcon, alt: '' }));
@@ -187,7 +191,7 @@ function showPicker(payload) {
   panel.appendChild(grid);
 
   const foot = el('div', {}, { class: 'lsp-foot' });
-  foot.appendChild(el('span', {}, { text: 'Звук демонстрации не передаётся. Нажмите Esc, чтобы отменить.' }));
+  foot.appendChild(el('span', {}, { text: 'OBS: выберите его окно или запустите полноэкранную проекцию сцены. Звук не передаётся. Esc — отмена.' }));
   const cancelBtn = el('button', {}, { class: 'lsp-cancel', type: 'button', text: 'Отмена' });
   cancelBtn.addEventListener('click', () => pickSource(null));
   foot.appendChild(cancelBtn);

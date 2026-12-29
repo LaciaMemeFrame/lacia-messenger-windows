@@ -112,7 +112,7 @@ function setupSession() {
         if (!s || !s.id) continue;
         let thumbData = '';
         try { thumbData = (s.thumbnail && !s.thumbnail.isEmpty()) ? s.thumbnail.toDataURL() : ''; } catch (e) {}
-        if (!thumbData) continue;
+        // окна без превью (например, свёрнутый OBS) тоже показываем — с заглушкой
         let appIcon = null;
         try { if (s.appIcon && !s.appIcon.isEmpty()) appIcon = s.appIcon.toDataURL(); } catch (e) {}
         pendingSourcesById.set(s.id, s);

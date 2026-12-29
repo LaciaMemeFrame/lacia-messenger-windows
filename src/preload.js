@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('laciaDesktop', {
   },
   reload: () => ipcRenderer.send('desktop:reload'),
   openExternal: (url) => ipcRenderer.send('desktop:open-external', url),
+  getLocation: () => ipcRenderer.invoke('desktop:get-location'),
   notify: (title, body, opts) => ipcRenderer.send('desktop:notify', {
     title: title,
     body: body,

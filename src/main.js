@@ -6,6 +6,7 @@ const {
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { execFile } = require('child_process');
 
 const APP_ID = 'space.laciamemeframe.messenger';
 const APP_URL = 'https://laciamemeframe.space/messenger';
@@ -18,7 +19,7 @@ const OFFLINE_HTML = path.join(__dirname, 'offline.html');
 
 // Разрешаем только то, что нужно мессенджеру (камера/микрофон/экран/уведомления/буфер обмена)
 const ALLOWED_PERMISSIONS = new Set([
-  'media', 'notifications', 'fullscreen', 'display-capture',
+  'media', 'notifications', 'fullscreen', 'display-capture', 'geolocation',
   'clipboard-read', 'clipboard-sanitized-write', 'pointerLock',
   'storage-access', 'top-level-storage-access', 'speaker-selection'
 ]);
@@ -174,6 +175,79 @@ ipcMain.on('desktop:source-picked', (event, sourceId) => {
     try { cb({}); } catch (e2) {}
   }
   pendingSourcesById = new Map();
+});
+
+// ---------- Геолокация (службы Windows) ----------
+// Chromium в Electron не получает координаты через сетевой сервис (нужен Google API key),
+// поэтому на Windows берём местоположение через системный GeoCoordinateWatcher (.NET/WinRT).
+const GEO_PS_SCRIPT = [
+  "$ProgressPreference = 'SilentlyContinue'",
+  "$ErrorActionPreference = 'Stop'",
+  'Add-Type -AssemblyName System.Device',
+  '$w = New-Object System.Device.Location.GeoCoordinateWatcher',
+  '$w.Start()',
+  '$deadline = (Get-Date).AddSeconds(12)',
+  'while ((Get-Date) -lt $deadline) {',
+  '  $loc = $w.Position.Location',
+  '  if ($loc -and -not $loc.IsUnknown) { break }',
+  "  if ($w.Status -eq 'Disabled') { break }",
+  '  Start-Sleep -Milliseconds 200',
+  '}',
+  '$loc = $w.Position.Location',
+  '$status = [string]$w.Status',
+  '$perm = [string]$w.Permission',
+  '$out = @{ ok = [bool]($loc -and -not $loc.IsUnknown); status = $status; permission = $perm }',
+  'if ($out.ok) { $out.latitude = $loc.Latitude; $out.longitude = $loc.Longitude; $out.accuracy = $loc.HorizontalAccuracy }',
+  '$w.Stop()',
+  '$out | ConvertTo-Json -Compress'
+].join('\n');
+const GEO_PS_B64 = Buffer.from(GEO_PS_SCRIPT, 'utf16le').toString('base64');
+
+let geoCache = null;
+let geoPending = null;
+
+function queryWindowsLocation() {
+  if (process.platform !== 'win32') return Promise.resolve({ ok: false, unsupported: true });
+  return new Promise((resolve) => {
+    try {
+      execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', GEO_PS_B64], {
+        windowsHide: true, timeout: 20000, maxBuffer: 64 * 1024
+      }, (err, stdout) => {
+        try {
+          const lines = String(stdout || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+          const data = lines.length ? JSON.parse(lines[lines.length - 1]) : null;
+          const lat = data ? Number(data.latitude) : NaN;
+          const lon = data ? Number(data.longitude) : NaN;
+          if (data && data.ok && Number.isFinite(lat) && Number.isFinite(lon)) {
+            resolve({ ok: true, latitude: lat, longitude: lon, accuracy: Math.max(0, Number(data.accuracy) || 0), source: 'windows' });
+            return;
+          }
+          const denied = !!data && String(data.permission || '') === 'Denied';
+          const disabled = !!data && String(data.status || '') === 'Disabled';
+          resolve({ ok: false, code: denied ? 1 : 2, error: denied ? 'PERMISSION_DENIED' : (disabled ? 'LOCATION_DISABLED' : 'POSITION_UNAVAILABLE') });
+        } catch (e) {
+          resolve({ ok: false, code: 2, error: 'POSITION_UNAVAILABLE' });
+        }
+      });
+    } catch (e) {
+      resolve({ ok: false, code: 2, error: 'POSITION_UNAVAILABLE' });
+    }
+  });
+}
+
+function getDesktopLocation() {
+  const now = Date.now();
+  if (geoCache && now - geoCache.at < 8000) return Promise.resolve(geoCache.data);
+  if (geoPending) return geoPending;
+  geoPending = queryWindowsLocation().then((data) => {
+    if (data && data.ok) geoCache = { at: Date.now(), data };
+    return data;
+  }).finally(() => { geoPending = null; });
+  return geoPending;
+}
+
+ipcMain.handle('desktop:get-location', async () => {
+  try { return await getDesktopLocation(); } catch (e) { return { ok: false, code: 2, error: 'POSITION_UNAVAILABLE' }; }
 });
 
 ipcMain.on('desktop:reload', () => {

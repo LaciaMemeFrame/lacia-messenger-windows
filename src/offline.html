@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lacia Messenger — нет соединения</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #eaf2ff; background: #070b14;
+    display: flex; align-items: center; justify-content: center;
+    background-image:
+      radial-gradient(520px 360px at 18% 8%, rgba(91,140,255,.28), transparent 70%),
+      radial-gradient(520px 380px at 86% 92%, rgba(168,85,247,.24), transparent 70%),
+      linear-gradient(160deg, #0c1628 0%, #070b14 70%, #05080f 100%);
+  }
+  .card {
+    width: min(460px, 92vw); padding: 34px 30px 28px; border-radius: 26px; text-align: center;
+    background: linear-gradient(180deg, rgba(21,36,63,.92), rgba(12,21,38,.94));
+    border: 1px solid rgba(148,180,255,.16);
+    box-shadow: 0 34px 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .logo { width: 76px; height: 76px; margin: 0 auto 16px; display: block; filter: drop-shadow(0 14px 30px rgba(124,58,237,.45)); }
+  h1 { font-size: 21px; font-weight: 800; margin: 0 0 8px; letter-spacing: -.01em; }
+  p { font-size: 13.5px; line-height: 1.55; color: #9db1cf; margin: 0 0 20px; }
+  button {
+    width: 100%; padding: 13px 18px; border-radius: 15px; border: 1px solid rgba(255,255,255,.16);
+    background: linear-gradient(135deg, #5b8cff 0%, #7c5cff 52%, #a855f7 100%); color: #fff;
+    font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 12px 28px rgba(91,110,255,.4), inset 0 1px 0 rgba(255,255,255,.3);
+    transition: transform .18s ease, filter .18s ease;
+  }
+  button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  button:active { transform: scale(.98); }
+  .status { margin-top: 12px; font-size: 11.5px; color: #7186a6; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <svg class="logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#ec4899"/>
+        </linearGradient>
+        <linearGradient id="g2" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a78bfa"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="#0f172a"/>
+      <circle cx="32" cy="32" r="26" fill="url(#g)" opacity="0.25"/>
+      <path d="M18 22c0-3.3 2.7-6 6-6h16c3.3 0 6 2.7 6 6v12c0 3.3-2.7 6-6 6H28l-6 6v-6h-4c-3.3 0-6-2.7-6-6V22z" fill="url(#g)"/>
+      <circle cx="26" cy="28" r="2.2" fill="#fff"/><circle cx="32" cy="28" r="2.2" fill="#fff"/><circle cx="38" cy="28" r="2.2" fill="#fff"/>
+      <circle cx="48" cy="16" r="4" fill="url(#g2)"/>
+    </svg>
+    <h1>Нет подключения к Lacia Messenger</h1>
+    <p>Не удалось связаться с сервером. Проверьте интернет-соединение — приложение автоматически попробует подключиться снова.</p>
+    <button id="retry" type="button">Повторить подключение</button>
+    <div class="status" id="status">Автоповтор через 8 секунд…</div>
+  </div>
+  <script>
+    var statusEl = document.getElementById('status');
+    function formatTail() {
+      var s = Math.floor(Date.now() / 1000) % 100;
+      statusEl.textContent = 'Автоповтор через 8 секунд… (' + s + ')';
+    }
+    document.getElementById('retry').addEventListener('click', function () {
+      if (window.laciaDesktop && window.laciaDesktop.reload) window.laciaDesktop.reload();
+      else location.href = 'https://laciamemeframe.space/messenger';
+    });
+    setInterval(function () {
+      if (window.laciaDesktop && window.laciaDesktop.reload) window.laciaDesktop.reload();
+      else location.href = 'https://laciamemeframe.space/messenger';
+    }, 8000);
+    formatTail();
+  </script>
+</body>
+</html>

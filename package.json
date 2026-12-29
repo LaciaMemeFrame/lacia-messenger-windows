@@ -1,0 +1,55 @@
+{
+  "name": "lacia-messenger",
+  "productName": "Lacia Messenger",
+  "version": "1.0.0",
+  "description": "Lacia Messenger — нативный клиент для Windows",
+  "author": "Lacia",
+  "license": "MIT",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "dist:dir": "electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "space.laciamemeframe.messenger",
+    "productName": "Lacia Messenger",
+    "copyright": "Lacia Messenger",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lacia Messenger",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "artifactName": "LaciaMessenger-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "LaciaMessenger-Portable-${version}.exe"
+    }
+  }
+}

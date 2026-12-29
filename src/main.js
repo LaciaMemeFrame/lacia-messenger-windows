@@ -166,7 +166,10 @@ ipcMain.on('desktop:source-picked', (event, sourceId) => {
     if (!sourceId) { cb({}); return; }
     const source = pendingSourcesById.get(sourceId);
     if (!source) { cb({}); return; }
-    cb({ video: source });
+    const grant = { video: source };
+    // На Windows вместе с экраном захватываем системный звук (WASAPI loopback)
+    if (process.platform === 'win32') grant.audio = 'loopback';
+    cb(grant);
   } catch (e) {
     try { cb({}); } catch (e2) {}
   }

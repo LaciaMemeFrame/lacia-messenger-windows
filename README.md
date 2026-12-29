@@ -44,7 +44,7 @@ src/main.js        — главный процесс: окно, трей, мен
 src/preload.js     — безопасный мост (contextIsolation) + окно выбора экрана/окна для демонстрации
 src/offline.html   — экран «нет подключения»
 src/assets/        — иконки приложения и трея
-build/icon.ico     — иконка для exe/установщика
+branding/lacia-mark.ico — иконка для exe/установщика (иконки приложения лежат в branding/ и src/assets/)
 ```
 
 ## Примечания

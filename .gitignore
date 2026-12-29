@@ -1,5 +1,3 @@
 node_modules/
 dist/
 *.log
-build/icon.html
-build/icon-512.png

@@ -12,8 +12,8 @@ const APP_URL = 'https://laciamemeframe.space/messenger';
 const SITE_URL = 'https://laciamemeframe.space/';
 const HOST_ORIGINS = new Set(['https://laciamemeframe.space', 'https://www.laciamemeframe.space']);
 const PARTITION = 'persist:lacia';
-const ICON_PATH = path.join(__dirname, 'assets', 'icon.png');
-const TRAY_ICON_PATH = path.join(__dirname, 'assets', 'tray.png');
+const ICON_PATH = path.join(__dirname, 'assets', 'lacia-mark.png');
+const TRAY_ICON_PATH = path.join(__dirname, 'assets', 'lacia-tray.png');
 const OFFLINE_HTML = path.join(__dirname, 'offline.html');
 
 // Разрешаем только то, что нужно мессенджеру (камера/микрофон/экран/уведомления/буфер обмена)

@@ -10,7 +10,18 @@ contextBridge.exposeInMainWorld('laciaDesktop', {
     chrome: process.versions.chrome
   },
   reload: () => ipcRenderer.send('desktop:reload'),
-  openExternal: (url) => ipcRenderer.send('desktop:open-external', url)
+  openExternal: (url) => ipcRenderer.send('desktop:open-external', url),
+  notify: (title, body, opts) => ipcRenderer.send('desktop:notify', {
+    title: title,
+    body: body,
+    chatId: (opts && opts.chatId) || null,
+    chatType: (opts && opts.chatType) || null,
+    tag: (opts && opts.tag) || ''
+  }),
+  onNotificationClick: (cb) => {
+    if (typeof cb !== 'function') return;
+    ipcRenderer.on('desktop:notification-click', (ev, data) => { try { cb(data || {}); } catch (e) {} });
+  }
 });
 
 // ===================== Выбор источника для демонстрации экрана =====================

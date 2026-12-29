@@ -184,6 +184,29 @@ ipcMain.on('desktop:open-external', (event, url) => {
   } catch (e) {}
 });
 
+// Системные уведомления Windows (сообщения, звонки) — даже когда окно свёрнуто в трей
+ipcMain.on('desktop:notify', (event, data) => {
+  try {
+    if (!Notification.isSupported()) return;
+    const d = data || {};
+    const n = new Notification({
+      title: String(d.title || 'Lacia Messenger').slice(0, 120),
+      body: String(d.body || '').slice(0, 400),
+      icon: ICON_PATH,
+      silent: true // звук уже играет само приложение
+    });
+    n.on('click', () => {
+      showMainWindow();
+      try {
+        if (event.sender && !event.sender.isDestroyed()) {
+          event.sender.send('desktop:notification-click', { chatId: d.chatId || null, chatType: d.chatType || null, tag: d.tag || '' });
+        }
+      } catch (e) {}
+    });
+    n.show();
+  } catch (e) {}
+});
+
 // ---------- App menu (скрытое меню: Alt — показать; горячие клавиши работают всегда) ----------
 function buildMenu() {
   const template = [
